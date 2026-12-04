@@ -6,16 +6,17 @@ const title = document.getElementById('CardTitle')
 const queryString = window.location.search;
 const urlParams = new URLSearchParams(queryString)
 const urlToken = urlParams.get('token')
+const urlHash = urlParams.get('hash')
 
 const tokenValido = false
 
-GetToken(urlToken);
+GetToken(urlToken, urlHash);
 
-async function GetToken(token)
+async function GetToken(token, hash)
 {
-    if (!token)
+    if (!token && !hash)
     {
-        KeyDisplay.innerText = 'Não foi possivel gerar a chave. (token not found)'
+        KeyDisplay.innerText = 'Não foi possivel gerar a chave. (token and hash not found)'
         KeyDisplay.style.color = 'rgb(210,43,37)'
         CopyKeyButton.disabled = true
         CopyKeyButton.style.pointerEvents = 'none'
@@ -26,7 +27,7 @@ async function GetToken(token)
     }
     else
     {
-        const key = await VerifyToken(token)
+        const key = await VerifyToken(token, hash)
         if (key !== false)
         {
             KeyDisplay.innerText = key
@@ -52,14 +53,14 @@ async function GetToken(token)
     }
 }
 
-async function VerifyToken(token) {
+async function VerifyToken(token, hash) {
 
   try
   {
     const response = await fetch('https://returnkey.greenscriptshub.workers.dev', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ token })
+      body: JSON.stringify({ token, hash })
     })
     
     if (!response.ok) {
